@@ -1,0 +1,18 @@
+[project]
+name = "dummy-server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiosmtplib>=5.1.0",
+    "fastapi[standard]>=0.136.1",
+    "jinja2>=3.1.6",
+    "passlib>=1.7.4",
+    # bcrypt 5.0 made >72-byte passwords a hard error, which trips passlib 1.7.4's
+    # internal wrap-bug probe at backend-load time. Pin to a compatible release.
+    "bcrypt<4.1",
+    "pydantic-settings>=2.14.1",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.28",
+]

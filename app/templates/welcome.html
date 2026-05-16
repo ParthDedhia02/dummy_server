@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="auth-card welcome-container">
+    <div class="avatar">
+        {{ user.email[0] | upper }}
+    </div>
+    <h1>Welcome, {{ user.email.split('@')[0] }}!</h1>
+    <p class="subtitle">You have successfully logged into your premium dashboard.</p>
+    
+    <div style="background: rgba(255,255,255,0.05); border-radius: 1rem; padding: 1.5rem; margin-top: 1.5rem; text-align: left;">
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem;">Account Details:</p>
+        <p style="font-weight: 500;">Email: {{ user.email }}</p>
+        <p style="font-weight: 500;">Status: <span style="color: var(--accent);">Verified</span></p>
+    </div>
+
+    <form action="/auth/logout" method="GET">
+        <button type="submit" class="logout-btn secondary">Log Out</button>
+    </form>
+</div>
+{% endblock %}
