@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     
     # OTP Settings
     OTP_EXPIRE_MINUTES: int = 5
+    
+    # Database
+    # Set `DATABASE_URL` to a Postgres DSN like:
+    # postgresql+psycopg://user:password@localhost:5432/dbname
+    DATABASE_URL: str = "sqlite:///./dev.db"
 
     model_config = SettingsConfigDict(env_file=".env")
 

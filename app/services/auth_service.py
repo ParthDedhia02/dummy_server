@@ -1,13 +1,13 @@
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict
+from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from app.config import settings
-
-# In-memory storage for users: {email: {"email": str, "hashed_password": str, "is_verified": bool}}
-user_storage: Dict[str, dict] = {}
+from app.db import SessionLocal
+from app.models import User
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
 
 class AuthService:
     @staticmethod
@@ -39,22 +39,29 @@ class AuthService:
 
     @staticmethod
     def get_user_by_email(email: str) -> Optional[dict]:
-        return user_storage.get(email)
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.email == email).first()
+            if not user:
+                return None
+            return {"email": user.email, "hashed_password": user.hashed_password, "is_verified": user.is_verified}
 
     @staticmethod
     def create_user(email: str, password: str) -> dict:
         hashed_password = AuthService.get_password_hash(password)
-        user = {
-            "email": email,
-            "hashed_password": hashed_password,
-            "is_verified": False
-        }
-        user_storage[email] = user
-        return user
+        user = User(email=email, hashed_password=hashed_password, is_verified=False)
+        with SessionLocal() as db:
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            return {"email": user.email, "hashed_password": user.hashed_password, "is_verified": user.is_verified}
 
     @staticmethod
     def verify_user(email: str):
-        if email in user_storage:
-            user_storage[email]["is_verified"] = True
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.email == email).first()
+            if not user:
+                return False
+            user.is_verified = True
+            db.add(user)
+            db.commit()
             return True
-        return False
